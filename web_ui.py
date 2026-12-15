@@ -34,6 +34,7 @@ if HERE not in sys.path:
 
 from rr import config as cfgmod  # noqa: E402
 from rr import platforms  # noqa: E402
+from rr.category import GROUPS as CATEGORY_GROUPS, normalize_groups  # noqa: E402
 from rr.model import (  # noqa: E402
     WEEKDAY_KO,
     now_kst,
@@ -108,6 +109,19 @@ class _Ctx:
 # ------------------------------------------------------------------ 질의 구성
 def load_cfg(config_path=None):
     return cfgmod.load_config(config_path or CONFIG_PATH)
+
+
+def chips_with_presets(cfg):
+    """칩에 연결된 config.json 프리셋의 업종(categories)을 칩에 실어 보낸다.
+    화면은 칩을 누를 때 업종 버튼을 그 값으로 맞춘다(없으면 전체)."""
+    presets = cfg.get("presets") or {}
+    out = []
+    for chip in CHIPS:
+        c = dict(chip)
+        p = presets.get(chip.get("preset") or "") or {}
+        c["categories"] = normalize_groups(c.get("categories") or p.get("categories"))
+        out.append(c)
+    return out
 
 
 def _norm_weekdays(value):
@@ -189,6 +203,7 @@ def build_query(payload, cfg):
     q.deadline = deadline or None
     q.max_comp = max_comp or None
     q.keywords = [x.strip() for x in keyword.replace("/", ",").split(",") if x.strip()]
+    q.categories = normalize_groups(payload.get("categories"))  # 비면 전체 업종
     q.weekdays = weekdays
     q.check_schedule = check_schedule
     q.check_limit = check_limit
@@ -282,6 +297,8 @@ def campaign_to_item(c, rank, query):
         "type": c.type or "-",
         "channel": c.channel or "-",
         "category": c.category or "",
+        "cat_group": c.cat_group or "",
+        "cat_guessed": bool(c.cat_guessed),
         "region": c.region or "",
         "address": c.address or "",
         "deadline": c.deadline.isoformat() if c.deadline else None,
@@ -416,6 +433,7 @@ def run_search(payload, cfg, quiet=True):
         "deadline": q.deadline,
         "max_comp": q.max_comp,
         "keywords": q.keywords,
+        "categories": q.categories,
         "weekdays": weekdays_label(q.weekdays) if q.weekdays else "",
         "radius_km": q.radius_km,
         "check_schedule": q.check_schedule,
@@ -494,7 +512,10 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/health":
                 return self._json(200, {"ok": True, "time": now_kst().isoformat(timespec="seconds")})
             if path == "/api/presets":
-                return self._json(200, {"ok": True, "chips": CHIPS, "weekdays": WEEKDAY_KO})
+                return self._json(200, {
+                    "ok": True, "chips": chips_with_presets(load_cfg()),
+                    "weekdays": WEEKDAY_KO, "categories": CATEGORY_GROUPS,
+                })
             if path == "/api/progress":
                 with PROGRESS_LOCK:
                     return self._json(200, dict(PROGRESS))

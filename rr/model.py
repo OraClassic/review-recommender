@@ -233,6 +233,8 @@ class Campaign:
     score_detail: dict = field(default_factory=dict)
     schedule: dict = None
     excluded_reason: str = ""
+    cat_group: str = ""         # rr.category 묶음(맛집·카페/뷰티/여가/숙박·여행/생활/기타)
+    cat_guessed: bool = False   # 원문 업종이 '기타'라 제목으로 추정했는지
 
     def __post_init__(self):
         if not self.key:

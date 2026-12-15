@@ -50,6 +50,7 @@ def build_parser():
     p.add_argument("--keyword", help="가점 키워드(쉼표 구분). 점수에 가산")
     p.add_argument("--require-keyword", dest="require_keyword", help="반드시 포함해야 하는 키워드(쉼표)")
     p.add_argument("--exclude", help="제외 키워드(쉼표). 기본값에 추가")
+    p.add_argument("--category", help='업종(쉼표): 맛집·카페, 뷰티, 여가, 숙박·여행, 생활, 기타 (예: "맛집,뷰티")')
     p.add_argument("--search", help="서버 키워드 검색어(리뷰에브리띵 q)")
     p.add_argument("--near", help="위경도 중심점 lat,lng. 반경 필터와 함께")
     p.add_argument("--radius", type=float, help="반경 km (기본 3.0)")

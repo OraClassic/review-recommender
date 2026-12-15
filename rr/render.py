@@ -14,6 +14,8 @@ def _conditions(query):
         bits.append("지역 " + query.region_text)
     if query.type_ko:
         bits.append(query.type_ko)
+    if query.categories:
+        bits.append("업종 " + ", ".join(query.categories))
     if query.channel_code:
         bits.append({"BP": "블로그", "IP": "인스타그램"}.get(query.channel_code, query.channel_code))
     bits.append("마감 %d일 이내" % query.deadline if query.deadline else "마감 제한 없음")
@@ -90,8 +92,8 @@ def render_md(items, query, stats, today=None):
     for i, c in enumerate(items, 1):
         out.append("%d. **[%s점] %s**" % (i, c.score, c.title))
         meta = [c.platform or c.source, c.type or "-"]
-        if c.category:
-            meta.append(c.category)
+        if c.cat_group or c.category:
+            meta.append(c.cat_group or c.category)
         meta.append(c.deadline_label)
         out.append("   %s · %s" % (" · ".join(meta), c.comp_label))
         if c.reward:

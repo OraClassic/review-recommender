@@ -1,5 +1,6 @@
 """중복 제거 · 조건 필터 · 추천 점수 계산."""
 
+from .category import group_of
 from .model import (
     TYPE_CODE,
     TYPE_FROM_KO,
@@ -40,6 +41,8 @@ MERGE_FIELDS = (
     "url", "address", "region", "lat", "lng", "deadline", "recruit", "applicants",
     "reward", "reward_value", "category", "channel", "type", "first_seen", "tags",
 )
+# 업종이 '기타'인 쪽은 다른 소스의 구체적인 업종으로 덮어쓴다.
+_VAGUE_CATEGORY = ("", "기타", "etc")
 
 
 def _merge(dst, src):
@@ -49,6 +52,9 @@ def _merge(dst, src):
     for f in MERGE_FIELDS:
         if not getattr(dst, f, None) and getattr(src, f, None):
             setattr(dst, f, getattr(src, f))
+    if (dst.category or "").strip().lower() in _VAGUE_CATEGORY and \
+            (src.category or "").strip().lower() not in _VAGUE_CATEGORY:
+        dst.category = src.category
     if not dst.platform_key and src.platform_key:
         dst.platform_key = src.platform_key
     for k, v in (src.extra or {}).items():
@@ -84,11 +90,14 @@ def apply_filters(campaigns, query, today=None):
     passed = []
     for c in campaigns:
         c.compute_basics(today)
+        c.cat_group, c.cat_guessed = group_of(c)
         reason = None
         if c.deadline is not None and c.days_left is not None and c.days_left < 0:
             reason = "마감 지남"
         elif query.type_code and c.type and _type_code(c.type) != query.type_code:
             reason = "유형 불일치"
+        elif query.categories and c.cat_group not in query.categories:
+            reason = "업종 불일치"
         elif query.blog_only and c.channel and not is_blog(c):
             reason = "블로그 채널 아님"
         elif (query.depth1 or query.depth2) and not region_matches(

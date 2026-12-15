@@ -104,6 +104,15 @@
     font-weight: 600; cursor: pointer;
   }
   .wd-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .cat-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 2px 0 10px; }
+  .cat-btn {
+    height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 12.5px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .cat-btn:hover { border-color: var(--accent); }
+  .cat-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .cat-hint { font-size: 11.5px; color: var(--muted); margin-left: 4px; }
   .mini-select {
     height: 30px; border: 1px solid var(--border); background: var(--bg); color: var(--muted);
     border-radius: 8px; padding: 0 6px; font-family: inherit; font-size: 11.5px;
@@ -301,6 +310,11 @@
       </div>
     </div>
 
+    <div class="cat-group" id="cat-group">
+      <span class="wd-label">업종(선택):</span>
+      <span class="cat-hint" id="cat-hint">아무것도 고르지 않으면 전체 업종</span>
+    </div>
+
     <div class="options">
       <div class="wd-group" id="wd-group">
         <span class="wd-label">희망 요일(선택):</span>
@@ -377,6 +391,38 @@
   var elDaySummary = document.getElementById("day-summary");
   var elNotes = document.getElementById("notes");
   var btnSearch = document.getElementById("btn-search");
+  var elCatGroup = document.getElementById("cat-group");
+  var elCatHint = document.getElementById("cat-hint");
+
+  /* -------------------------------------------------- 업종 */
+  function loadCategories(groups) {
+    var html = (groups || []).map(function (g) {
+      return '<button type="button" class="cat-btn" data-cat="' + esc(g) + '">' + esc(g) + "</button>";
+    }).join("");
+    elCatHint.insertAdjacentHTML("beforebegin", html);
+  }
+
+  function wantedCategories() {
+    var out = [];
+    elCatGroup.querySelectorAll(".cat-btn.active").forEach(function (b) {
+      out.push(b.getAttribute("data-cat"));
+    });
+    return out;
+  }
+
+  function setCategories(list) {
+    var want = list || [];
+    elCatGroup.querySelectorAll(".cat-btn").forEach(function (b) {
+      b.classList.toggle("active", want.indexOf(b.getAttribute("data-cat")) >= 0);
+    });
+    updateCatHint();
+  }
+
+  function updateCatHint() {
+    elCatHint.textContent = wantedCategories().length
+      ? "고른 업종만 조회합니다"
+      : "아무것도 고르지 않으면 전체 업종";
+  }
 
   function esc(s) {
     return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -406,6 +452,7 @@
         if (c.deadline !== undefined) elDeadline.value = String(c.deadline);
         if (c.max_comp !== undefined) elComp.value = String(c.max_comp);
         if (c.keyword) elKeyword.value = c.keyword;
+        setCategories(c.categories);
         state.chipIndex = parseInt(btn.getAttribute("data-idx"), 10);
         doSearch();
       });
@@ -430,6 +477,7 @@
       deadline: parseInt(elDeadline.value, 10),
       max_comp: parseFloat(elComp.value),
       weekdays: wantedWeekdays(),
+      categories: wantedCategories(),
       check_schedule: elSched.checked,
       check_limit: parseInt(elCheckLimit.value, 10) || 15,
       top: parseInt(elTop.value, 10),
@@ -465,7 +513,8 @@
   }
 
   function doSearch() {
-    if (state.busy) return;
+    /* 조회 중에 조건(칩·업종)을 바꾸면 버리지 않고, 끝난 뒤 새 조건으로 한 번 더 조회한다 */
+    if (state.busy) { state.again = true; return; }
     var payload = buildPayload();
     state.payload = payload;
     state.busy = true;
@@ -504,6 +553,7 @@
         btnSearch.disabled = false;
         btnSearch.textContent = "조회하기";
         stopProgress();
+        if (state.again) { state.again = false; doSearch(); }
       });
   }
 
@@ -577,7 +627,8 @@
     var dday = it.deadline_label || "상시";
     var compTxt = it.comp_label || "경쟁률 미표기";
     var compGood = it.comp !== null && it.comp !== undefined && it.comp <= 1.0;
-    var metaBits = [it.type, it.category, it.region].filter(function (x) { return x && x !== "-"; });
+    var catLabel = it.cat_group ? it.cat_group + (it.cat_guessed ? "(제목 추정)" : "") : it.category;
+    var metaBits = [it.type, catLabel, it.region].filter(function (x) { return x && x !== "-"; });
     var url = it.url || "";
     var openBtn = url
       ? '<a class="open-btn" href="' + esc(url) + '" target="_blank" rel="noopener">공고 열기 ↗</a>'
@@ -739,6 +790,15 @@
     });
   });
 
+  elCatGroup.addEventListener("click", function (e) {
+    var btn = e.target.closest(".cat-btn");
+    if (!btn) return;
+    btn.classList.toggle("active");
+    updateCatHint();
+    /* 업종은 서버에서 거르므로(표시 건수 안에서 다시 채움) 바로 다시 조회한다 */
+    doSearch();
+  });
+
   btnSearch.addEventListener("click", doSearch);
 
   /* -------------------------------------------------- 시작 */
@@ -759,19 +819,29 @@
       var b = document.querySelector('.wd-btn[data-wd="' + w + '"]');
       if (b) b.classList.add("active");
     });
-    return true;
+    setCategories(saved.categories);
+    return saved;
   }
 
   fetch("api/presets", { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (d) {
+      loadCategories(d.categories || []);
       loadChips(d.chips || []);
       var restored = restore();
+      if (!restored && d.chips && d.chips[0]) setCategories(d.chips[0].categories);
       if (restored) {
-        /* 저장된 조건의 지역과 같은 칩을 찾아 활성 표시(없으면 프리셋 승계 없이 동작) */
+        /* 저장된 조건과 같은 칩을 찾아 활성 표시(없으면 프리셋 승계 없이 동작).
+           같은 지역에 칩이 여럿이면(예: 대전 중구) 저장된 프리셋 이름으로 먼저 찾는다. */
         var chips = d.chips || [];
         var match = -1;
-        for (var i = 0; i < chips.length; i++) {
+        var i;
+        if (restored.preset) {
+          for (i = 0; i < chips.length; i++) {
+            if (chips[i].preset === restored.preset && chips[i].region === elRegion.value.trim()) { match = i; break; }
+          }
+        }
+        for (i = 0; match < 0 && i < chips.length; i++) {
           if (chips[i].region === elRegion.value.trim()) { match = i; break; }
         }
         document.querySelectorAll(".chip").forEach(function (b) { b.classList.remove("active"); });

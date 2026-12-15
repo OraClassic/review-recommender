@@ -4,6 +4,7 @@ import json
 import os
 from dataclasses import dataclass, field
 
+from .category import GROUPS, normalize_groups
 from .model import (
     CHANNEL_CODE,
     TYPE_CODE,
@@ -56,6 +57,7 @@ class Query:
     keywords: list = field(default_factory=list)
     require_keywords: list = field(default_factory=list)
     exclude: list = field(default_factory=list)
+    categories: list = field(default_factory=list)  # 업종 묶음(rr.category.GROUPS). 비면 전체
     search_text: str = ""
     near: tuple = None
     radius_km: float = None
@@ -91,6 +93,8 @@ class Query:
             bits.append("지역 " + self.region_text)
         if self.type_ko:
             bits.append(self.type_ko)
+        if self.categories:
+            bits.append("업종 " + ", ".join(self.categories))
         if self.channel_code:
             bits.append("채널 " + CHANNEL_CODE.get(self.channel_code, self.channel_code))
         if self.deadline:
@@ -174,6 +178,8 @@ def _apply_preset(query, preset):
         query.require_keywords = _split_list(preset["require"])
     if preset.get("exclude") is not None:
         query.exclude = _split_list(preset["exclude"])
+    if preset.get("categories"):
+        query.categories = normalize_groups(preset["categories"])
     if preset.get("weekdays"):
         query.weekdays = parse_desired_weekdays(preset["weekdays"])
     if preset.get("check_schedule"):
@@ -246,6 +252,10 @@ def build_query(args, cfg):
         q.search_text = args.search
     if getattr(args, "exclude", None):
         q.exclude = q.exclude + _split_list(args.exclude)
+    if getattr(args, "category", None):
+        q.categories = normalize_groups(args.category)
+        if not q.categories:
+            raise SystemExit("업종 '%s' 을(를) 알 수 없음. 사용 가능: %s" % (args.category, ", ".join(GROUPS)))
     if getattr(args, "weekdays", None):
         q.weekdays = parse_desired_weekdays(args.weekdays)
         q.check_schedule = True
