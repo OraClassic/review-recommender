@@ -3,10 +3,12 @@
 https://revieweverything.kr/api/campaigns
 - 인증 없이 열린 목록 API. limit 최대 100, page*limit 10,000 초과 시 400.
 - 지역(시도/시군구)·유형·채널·마감일·경쟁률 서버 필터가 실제로 동작한다(2026-12-15 실측).
-- AI 크롤러 robots 차단이 있으므로 페이지 수를 제한해 저빈도로만 부른다.
+- 지역·유형 서버 필터를 걸고 마지막 페이지까지 받는다(페이지 사이 0.25초 간격).
+  max_pages 를 주면 그 페이지까지만 받는다.
 """
 
 import math
+import time
 
 from ..http import FetchError, fetch_json
 from ..model import Campaign, TYPE_CODE, clean_text, parse_iso_to_kst_date
@@ -49,7 +51,11 @@ def collect(query, ctx):
 
     total = None
     page = 1
-    while page <= min(query.max_pages, MAX_PAGE):
+    # max_pages 0(기본) = 서버가 알려 준 마지막 페이지까지 전부. 서버 한도(page*limit ≤ 10,000)는 넘지 않는다.
+    last = min(query.max_pages, MAX_PAGE) if query.max_pages and query.max_pages > 0 else MAX_PAGE
+    while page <= last:
+        if page > 1:
+            time.sleep(0.25)  # 상대 서버 부담을 줄이려고 페이지 사이를 살짝 띄운다
         params["page"] = page
         try:
             data = fetch_json(BASE, params, timeout=35)
@@ -102,6 +108,7 @@ def _to_campaign(c):
         lat=_float(c.get("lat")),
         lng=_float(c.get("lng")),
         first_seen=(c.get("first_seen_at") or "")[:10],
+        image=(c.get("thumbnail_url") or "").strip(),
         extra={"region_depth1": c.get("region_depth1"), "region_depth2": c.get("region_depth2"),
                "brief_desc": clean_text(c.get("brief_desc"), 200)},
     )

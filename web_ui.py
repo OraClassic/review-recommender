@@ -18,6 +18,7 @@
 import argparse
 import json
 import os
+import re
 import socket
 import sys
 import threading
@@ -26,7 +27,7 @@ import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
-from urllib.parse import unquote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -45,12 +46,15 @@ from rr.model import (  # noqa: E402
 )
 from rr.schedule import check_many, filter_by_schedule  # noqa: E402
 from rr.scoring import apply_filters, dedupe, score_all, sort_campaigns  # noqa: E402
+from rr.verify import verify_many  # noqa: E402
+from rr.geo import fill_coordinates  # noqa: E402
 from rr.sources import COLLECTORS  # noqa: E402
 
 WEBUI_DIR = os.path.join(HERE, "webui")
 INDEX_FILE = os.path.join(WEBUI_DIR, "index.html")
 DEFAULT_PORT = 8765
 DEFAULT_TOP = 30
+MAX_TOP = 500  # 화면 '표시: 전체' — 조건을 통과한 공고를 이만큼까지 모두 보여 준다
 DEFAULT_CHECK_LIMIT = 15  # brief: 상위 15건까지 병렬 일정 조회
 
 # 상단 프리셋 칩 — config.json 프리셋이 있으면 그것을 쓰고(keywords·near/radius 승계),
@@ -154,7 +158,7 @@ def build_query(payload, cfg):
         top = int(payload.get("top") or DEFAULT_TOP)
     except (TypeError, ValueError):
         top = DEFAULT_TOP
-    top = max(1, min(100, top))
+    top = max(1, min(MAX_TOP, top))
     try:
         check_limit = int(payload.get("check_limit") or DEFAULT_CHECK_LIMIT)
     except (TypeError, ValueError):
@@ -311,8 +315,27 @@ def campaign_to_item(c, rank, query):
         "reward": c.reward or "",
         "reward_value": c.reward_value,
         "distance_km": c.distance_km,
+        "lat": c.lat,
+        "lng": c.lng,
+        "image": c.image or "",
+        "naver_map": naver_map_url(c),
+        "verified": c.extra.get("verified") or None,
         "schedule": sched,
     }
+
+
+def place_name(c):
+    """'[서울 마포구] 요리연구가의연구실' → '요리연구가의연구실' (지도 검색어용)."""
+    t = re.sub(r"^\s*[\[\(][^\]\)]{1,20}[\]\)]\s*", "", c.title or "").strip()
+    return t or (c.title or "")
+
+
+def naver_map_url(c):
+    """네이버 지도 검색 링크(사용자가 눌러서 사진·리뷰를 직접 본다). 크롤링하지 않는다."""
+    area = c.address if c.address and len(c.address) > 6 else (c.region or "")
+    words = [w for w in area.split() if w][:2]
+    query = " ".join(words + [place_name(c)]).strip()
+    return "https://map.naver.com/p/search/" + quote(query) if query else ""
 
 
 def _domain(url):
@@ -395,6 +418,18 @@ def run_search(payload, cfg, quiet=True):
     stats["excluded"] = excluded
     stats["passed"] = len(passed)
 
+    # 집계 사이트의 마감일·모집 상태를 원문(포포몬 등)에서 바로잡는다. 화면 위쪽에 올 공고부터.
+    score_all(passed, q, today)
+    passed = sort_campaigns(passed, q.sort)
+    _progress("원문 확인", "모집 상태·마감일을 원문에서 확인하는 중")
+    passed, vdrop, vstats = verify_many(passed, q, today, log)
+    passed, again = apply_filters(passed, q, today)  # 정정된 마감일·경쟁률로 다시 거른다
+    for d in (vdrop, again):
+        for k, v in d.items():
+            stats["excluded"][k] = stats["excluded"].get(k, 0) + v
+    stats["verify"] = vstats
+    stats["passed"] = len(passed)
+
     if q.check_schedule and passed:
         score_all(passed, q, today)
         head = sort_campaigns(passed, q.sort)[: q.top + q.check_limit]
@@ -415,6 +450,8 @@ def run_search(payload, cfg, quiet=True):
         ranked = sort_campaigns(passed, q.sort)[: q.top]
 
     stats["passed"] = len(passed)
+    _progress("지도", "주소로 위치를 찾는 중")
+    fill_coordinates(ranked, q.cache_dir, log)
     items = [campaign_to_item(c, i, q) for i, c in enumerate(ranked, 1)]
 
     confirmed = sum(1 for it in items if (it["schedule"] or {}).get("days_ok") is not None)
@@ -442,10 +479,16 @@ def run_search(payload, cfg, quiet=True):
         "sort": q.sort,
     }
     notes = []
+    vs = stats.get("verify") or {}
+    if vs.get("targets"):
+        notes.append(
+            "포포몬 공고 %d건은 원문에서 모집 상태·마감일을 다시 확인했습니다(마감일 정정 %d건, 이미 마감 %d건 제외). "
+            "다른 플랫폼은 집계 사이트 날짜를 그대로 씁니다." % (vs["verified"], vs["deadline_fixed"], vs["closed"])
+        )
     if q.check_schedule:
         notes.append("일정은 상위 %d건까지만 원문에서 확인합니다(서버 부담 제한)." % q.check_limit)
     notes.append(
-        "포포몬·리뷰노트처럼 로그인·앱 화면에서만 일정이 보이는 공고는 '확인 필요(미제공)'로 남깁니다."
+        "리뷰노트처럼 로그인·앱 화면에서만 일정이 보이는 공고는 '확인 필요(미제공)'로 남깁니다."
     )
     if q.near and q.radius_km:
         unknown = sum(1 for it in items if it["distance_km"] is None)

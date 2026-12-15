@@ -153,8 +153,14 @@ def _to_campaign(rec, channels):
         reward_value=parse_reward_value(rec.get("offer")),
         tags=clean_text(rec.get("region")) + " " + ",".join(channels),
         first_seen=str(rec.get("firstSeen") or "")[:10],
+        image=_http_url(rec.get("image")),
         extra={"cached_image": rec.get("image")},
     )
+
+
+def _http_url(v):
+    v = (v or "").strip()
+    return v if v.lower().startswith(("http://", "https://")) else ""
 
 
 def _int(v):

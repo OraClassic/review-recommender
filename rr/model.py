@@ -130,6 +130,9 @@ def canonical_url(url):
     segs = [s for s in path.split("/") if s]
     if len(segs) > 1 and segs[0].lower() in LOCALE_SEGMENTS and not segs[0].isdigit():
         segs = segs[1:]
+    # 포포몬은 같은 공고를 /campaign/ID(리뷰콕)와 /next/campaign/ID(리뷰에브리띵) 두 주소로 준다
+    if host == "popomon.com" and len(segs) == 3 and segs[0] == "next" and segs[1] == "campaign":
+        segs = segs[1:]
     # 끝의 의미 없는 세그먼트(예: view, detail)는 유지, 대소문자는 그대로 두되 id 는 살린다
     path = "/" + "/".join(segs)
     if path != "/":
@@ -222,6 +225,7 @@ class Campaign:
     lat: float = None
     lng: float = None
     first_seen: str = ""
+    image: str = ""             # 공고 대표 사진(플랫폼이 올린 업체 사진) URL
     extra: dict = field(default_factory=dict)
 
     # 채워지는 값

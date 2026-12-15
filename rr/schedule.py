@@ -274,7 +274,9 @@ def select_targets(campaigns, limit, prefer_hosts=True, keep_head=0):
     ② 남은 예산은 prefer_hosts 면 일정이 실제로 노출되는 호스트를 먼저 채우고,
        아니면 넘어온 순서를 지킨다.
     """
-    pool = [c for c in campaigns if c.url and c.url.lower().startswith("http")]
+    # 원문 확인(rr.verify)에서 이미 일정을 받은 공고는 다시 읽지 않는다
+    pool = [c for c in campaigns if c.url and c.url.lower().startswith("http")
+            and not (c.schedule and c.schedule.get("checked"))]
     if limit <= 0:
         return []
     picked = []

@@ -39,7 +39,7 @@ def dedupe(campaigns):
 
 MERGE_FIELDS = (
     "url", "address", "region", "lat", "lng", "deadline", "recruit", "applicants",
-    "reward", "reward_value", "category", "channel", "type", "first_seen", "tags",
+    "reward", "reward_value", "category", "channel", "type", "first_seen", "tags", "image",
 )
 # 업종이 '기타'인 쪽은 다른 소스의 구체적인 업종으로 덮어쓴다.
 _VAGUE_CATEGORY = ("", "기타", "etc")

@@ -23,6 +23,7 @@ from rr.render import render  # noqa: E402
 from rr.scoring import apply_filters, dedupe, score_all, sort_campaigns  # noqa: E402
 from rr.schedule import check_many, filter_by_schedule  # noqa: E402
 from rr.sources import COLLECTORS  # noqa: E402
+from rr.verify import verify_many  # noqa: E402
 
 
 def build_parser():
@@ -69,7 +70,7 @@ def build_parser():
     p.add_argument("--check-limit", type=int, dest="check_limit", help="상세 확인 최대 건수(기본 12)")
 
     p.add_argument("--top", type=int, help="표시 건수 (기본 20)")
-    p.add_argument("--max-pages", type=int, dest="max_pages", help="소스별 최대 페이지(기본 3)")
+    p.add_argument("--max-pages", type=int, dest="max_pages", help="리뷰에브리띵 최대 페이지(기본 0 = 끝까지 전부)")
     p.add_argument("--sort", choices=["score", "deadline", "comp", "reward"], help="정렬 기준")
     p.add_argument("--min-score", type=float, dest="min_score", help="이 점수 미만 제외")
     p.add_argument("--format", choices=["md", "json", "text"], help="출력 형식")
@@ -183,6 +184,16 @@ def main(argv=None):
     stats["excluded"] = excluded
     stats["passed"] = len(passed)
     log("  조건 통과: %d건" % len(passed))
+
+    # 집계 사이트의 마감일·모집 상태를 원문(포포몬 등)에서 바로잡는다
+    passed = sort_campaigns(score_all(passed, query, today), "score")
+    passed, vdrop, vstats = verify_many(passed, query, today, log)
+    passed, again = apply_filters(passed, query, today)
+    for d in (vdrop, again):
+        for k, v in d.items():
+            stats["excluded"][k] = stats["excluded"].get(k, 0) + v
+    stats["passed"] = len(passed)
+    log("  원문 확인 후: %d건" % len(passed))
 
     if query.check_schedule and passed:
         passed = sort_campaigns(score_all(passed, query, today), "score")

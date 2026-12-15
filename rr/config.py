@@ -32,7 +32,7 @@ DEFAULTS = {
     "sources": ["revieweverything", "reviewkok"],
     "top": 20,
     "format": "md",
-    "max_pages": 3,
+    "max_pages": 0,  # 0 = 마지막 페이지까지 전부
     "cache_ttl_hours": 12,
     "cheheum_pages": 2,
     "cheheum_min_interval_sec": 120,
@@ -64,7 +64,7 @@ class Query:
     weekdays: set = field(default_factory=set)
     sources: list = field(default_factory=list)
     top: int = 20
-    max_pages: int = 3
+    max_pages: int = 0  # 0 = 마지막 페이지까지 전부
     include_cheheum: bool = False
     cheheum_pages: int = 2
     cheheum_force: bool = False
@@ -211,7 +211,7 @@ def build_query(args, cfg):
     defaults.update({k: v for k, v in (cfg.get("defaults") or {}).items() if v is not None})
 
     q = Query()
-    q.max_pages = int(defaults.get("max_pages", 3))
+    q.max_pages = int(defaults.get("max_pages", 0))
     q.top = int(defaults.get("top", 20))
     q.format = defaults.get("format", "md")
     q.cache_ttl_hours = float(defaults.get("cache_ttl_hours", 12))
