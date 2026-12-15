@@ -27,7 +27,7 @@ import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -48,6 +48,10 @@ from rr.schedule import check_many, filter_by_schedule  # noqa: E402
 from rr.scoring import apply_filters, dedupe, score_all, sort_campaigns  # noqa: E402
 from rr.verify import verify_many  # noqa: E402
 from rr.geo import fill_coordinates  # noqa: E402
+from rr.guide import read_guide  # noqa: E402
+
+# 가이드 API 는 마지막 조회 결과에 있던 공고 URL 만 읽는다(임의 주소를 대신 열어 주지 않도록)
+KNOWN_URLS = set()
 from rr.sources import COLLECTORS  # noqa: E402
 
 WEBUI_DIR = os.path.join(HERE, "webui")
@@ -293,6 +297,7 @@ def campaign_to_item(c, rank, query):
     return {
         "rank": rank,
         "score": c.score,
+        "score_parts": (c.score_detail or {}).get("_parts") or [],
         "title": c.title,
         "url": c.url,
         "domain": _domain(c.url),
@@ -453,6 +458,7 @@ def run_search(payload, cfg, quiet=True):
     _progress("지도", "주소로 위치를 찾는 중")
     fill_coordinates(ranked, q.cache_dir, log)
     items = [campaign_to_item(c, i, q) for i, c in enumerate(ranked, 1)]
+    KNOWN_URLS.update(it["url"] for it in items if it["url"])
 
     confirmed = sum(1 for it in items if (it["schedule"] or {}).get("days_ok") is not None)
     checked = sum(1 for it in items if (it["schedule"] or {}).get("checked"))
@@ -559,6 +565,11 @@ class Handler(BaseHTTPRequestHandler):
                     "ok": True, "chips": chips_with_presets(load_cfg()),
                     "weekdays": WEEKDAY_KO, "categories": CATEGORY_GROUPS,
                 })
+            if path == "/api/guide":
+                url = (parse_qs(urlparse(self.path).query).get("url") or [""])[0]
+                if url not in KNOWN_URLS:
+                    return self._json(404, {"ok": False, "note": "조회 결과에 있는 공고만 가이드를 읽을 수 있습니다. 다시 조회해 주세요."})
+                return self._json(200, read_guide(url, os.path.join(cfgmod.HERE, ".cache")))
             if path == "/api/progress":
                 with PROGRESS_LOCK:
                     return self._json(200, dict(PROGRESS))

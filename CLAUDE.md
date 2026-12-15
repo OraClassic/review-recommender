@@ -15,6 +15,7 @@
 - `rr/sources/`: `revieweverything.py`, `reviewkok.py`, `cheheum.py`
 - `rr/schedule.py`: 비로그인 상세 페이지(디너의여왕 등)에서 체험 가능 요일·휴무일·시간·예약 필수 파싱
 - `rr/verify.py`: 원문 플랫폼 공개 JSON(현재 포포몬)으로 모집 상태·실제 마감일 정정, 마감된 공고 제외
+- `rr/guide.py`: 카드의 [리뷰 가이드] 버튼 → `/api/guide` 로 원문 한 건만 읽어 글자 수·사진·해시태그·키워드 추출(조회 결과에 있던 URL만 허용)
 - `rr/geo.py`: 번지 주소 → 좌표(OSM Nominatim, 초당 1건·캐시). `rr/category.py`: 업종 묶음
 - 웹 UI 지도는 Leaflet + OSM 타일(CDN). 업체 사진은 플랫폼 공고 사진만 쓰고 네이버 지도는 링크로만 연결(크롤링 금지)
 - `docs/review-api-analysis.md`: 실측 API 엔드포인트·파라미터·응답 스키마 문서

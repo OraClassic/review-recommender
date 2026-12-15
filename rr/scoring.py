@@ -218,6 +218,13 @@ def score_one(c, query):
 
     total = comp + urg + kw + rew + sch
     detail["합계"] = round(total, 1)
+    # 화면에서 '왜 이 점수인지' 보여 주기 위한 항목별 [이름, 받은 점수, 만점, 근거]
+    detail["_parts"] = [
+        ["경쟁률", round(comp, 1), W_COMP, detail["경쟁률"]],
+        ["마감 임박", round(urg, 1), W_URGENCY, detail["마감"]],
+        ["키워드", round(kw, 1), W_KEYWORD, detail["키워드"]],
+        ["혜택", round(rew, 1), W_REWARD, detail["혜택"]],
+    ] + ([["희망 요일", round(sch, 1), W_SCHEDULE, detail["요일"]]] if "요일" in detail else [])
     return round(total, 1), detail
 
 
