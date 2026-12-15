@@ -57,6 +57,7 @@ DEFAULT_CHECK_LIMIT = 15  # brief: 상위 15건까지 병렬 일정 조회
 CHIPS = [
     {"label": "노원구", "preset": "nowon", "region": "서울 노원구", "deadline": 7, "max_comp": 3.0},
     {"label": "대전 성심당", "preset": "daejeon", "region": "대전 중구", "deadline": 7, "max_comp": 5.0},
+    {"label": "성심당 케익부띠크 1km", "preset": "daejeon_cake", "region": "대전 중구", "deadline": 7, "max_comp": 5.0},
     {"label": "대천해수욕장", "preset": "daecheon", "region": "충남 보령시", "deadline": 14, "max_comp": 5.0},
     {"label": "홍대/마포", "region": "서울 마포구", "deadline": 7, "max_comp": 5.0},
     {"label": "을지로/중구", "region": "서울 중구", "deadline": 7, "max_comp": 5.0},

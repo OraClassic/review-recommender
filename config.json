@@ -56,6 +56,19 @@
       "top": 20,
       "max_pages": 2
     },
+    "daejeon_cake": {
+      "label": "대전 중구 · 성심당 케익부띠크 1km · 방문형 · 블로그",
+      "region": "대전 중구",
+      "type": "VST",
+      "channel": "BP",
+      "deadline": 7,
+      "keywords": ["성심당", "케익부띠크", "대흥동", "은행동", "선화동", "중앙로"],
+      "near": [36.3274603, 127.4267259],
+      "radius_km": 1.0,
+      "exclude": ["배송형", "기자단", "구매평"],
+      "top": 20,
+      "max_pages": 2
+    },
     "seoul_weekend": {
       "label": "서울 주요권 · 토요일 체험 가능한 방문형 블로그",
       "region": "서울",
