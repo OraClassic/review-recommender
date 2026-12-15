@@ -1,0 +1,344 @@
+{
+ "_source": "cheheum 프론트 번들 _app/immutable/chunks/Ogy0yJxA.js (2026-12-15 추출, 85개사)",
+ "_usage": "체험모아 API 응답의 url 이 null 일 때 company+chdId 로 원문 링크를 만든다.",
+ "ASsaView": {
+  "name": "아싸뷰",
+  "url": "https://assaview.co.kr/campaign.php?cp_id={chdId}"
+ },
+ "BQueens": {
+  "name": "뷰티의여왕",
+  "url": "https://bqueens.net/taste/{chdId}"
+ },
+ "Baechesa": {
+  "name": "페이지 커넥트",
+  "url": "https://baechesa.kr/bbs/board.php?bo_table=product&wr_id={chdId}"
+ },
+ "BlogDexReview": {
+  "name": "블덱스",
+  "url": "https://blogdexreview.space/trials/{chdId}"
+ },
+ "BlogLab": {
+  "name": "블로그랩",
+  "url": "https://bloglab.kr/campaign.php?cp_id={chdId}"
+ },
+ "Cheble": {
+  "name": "체블",
+  "url": "https://www.cheble.net/campaigns/{chdId}/"
+ },
+ "ChehemKing": {
+  "name": "체험킹",
+  "url": "https://xn--6j1b520cg0c4xg.net/campaign_view.php?cp_id={chdId}"
+ },
+ "CheheumMoa": {
+  "name": "체험모아",
+  "url": "https://cheheum.com/direct-campaigns?tab=campaigns&id={chdId}"
+ },
+ "ChehumDan": {
+  "name": "체험단닷컴",
+  "url": "https://www.chehumdan.com/detail.php?number={chdId}"
+ },
+ "Chehumy": {
+  "name": "체허미",
+  "url": "https://chehumy.io/review_campaign.php?cp_id={chdId}"
+ },
+ "Cherivu": {
+  "name": "체리뷰",
+  "url": "https://cherivu.co.kr/campaigns/{chdId}"
+ },
+ "CherryCook": {
+  "name": "체리쿡",
+  "url": "https://cherry-cook.com/item/{chdId}"
+ },
+ "Chvu": {
+  "name": "체험뷰",
+  "url": "https://chvu.co.kr/campaign/{chdId}"
+ },
+ "CloudReview": {
+  "name": "클라우드리뷰",
+  "url": "https://www.cloudreview.co.kr/campaign/detail/{chdId}"
+ },
+ "ComeToPlay": {
+  "name": "놀러와체험단",
+  "url": "https://cometoplay.kr/item.php?it_id={chdId}"
+ },
+ "Dailyview": {
+  "name": "데일리뷰",
+  "url": "https://www.dailyview.kr/review_campaign.php?cp_id={chdId}"
+ },
+ "Danawa": {
+  "name": "다나와",
+  "url": "https://event.danawa.com/{chdId}"
+ },
+ "DdokDdok": {
+  "name": "똑똑리워드",
+  "url": "https://ddok.it/campaigns/{chdId}"
+ },
+ "DinnerQueen": {
+  "name": "디너의여왕",
+  "url": "https://dinnerqueen.net/taste/{chdId}"
+ },
+ "DinoDan": {
+  "name": "디노단",
+  "url": "https://dinodan.co.kr/campaign/view?id={chdId}"
+ },
+ "ElevenSt": {
+  "name": "11번가 체험단",
+  "url": "https://m.11st.co.kr/trials/products/{chdId}"
+ },
+ "EnoljaDevu": {
+  "name": "이놀자 데뷰",
+  "url": "https://enolja.com/dv/{chdId}"
+ },
+ "FineAdple": {
+  "name": "파인앳플",
+  "url": "https://www.fineadple.com/campaign/detail/{chdId}"
+ },
+ "FourBlog": {
+  "name": "포블로그",
+  "url": "https://4blog.net/campaign/{chdId}"
+ },
+ "FromBlog": {
+  "name": "블로그주민센터",
+  "url": "https://www.from-blog.com/project/{chdId}/"
+ },
+ "Gaboja": {
+  "name": "가보자체험단",
+  "url": "https://xn--o39a04kpnjo4k9hgflp.com/cmp/?id={chdId}"
+ },
+ "GangNamMatJip": {
+  "name": "강남맛집",
+  "url": "https://xn--939au0g4vj8sq.net/cp/?id={chdId}"
+ },
+ "GirlExperienceGroup": {
+  "name": "소녀체험단",
+  "url": "https://blog.naver.com/tiqmfh/{chdId}"
+ },
+ "Gongliter": {
+  "name": "공팔리터",
+  "url": "https://www.08liter.com/campaigns/{chdId}"
+ },
+ "Gugudas": {
+  "name": "구구다스",
+  "url": "https://99das.com/amz/cmpn/amzCmpnDtl.do?cmpnId={chdId}"
+ },
+ "HereAndThere": {
+  "name": "여기앤다있어",
+  "url": "https://blog.naver.com/gkrtodsla15/{chdId}"
+ },
+ "Huki": {
+  "name": "후키",
+  "url": "https://www.huki.co.kr/bbs/board.php?bo_table=campaign&sti=&wr_id={chdId}"
+ },
+ "Inlink": {
+  "name": "인링크",
+  "url": "https://inlink.to/campaigns/{chdId}"
+ },
+ "JamJaRiCompany": {
+  "name": "잠자리체험단",
+  "url": "https://alljam.co.kr/experiences/{chdId}"
+ },
+ "KeyPlat": {
+  "name": "키플랫",
+  "url": "https://keyplat.net/review_campaign.php?cp_id={chdId}"
+ },
+ "KoreaCheheomdan": {
+  "name": "코리아체험단",
+  "url": "https://blog.naver.com/passional90/{chdId}"
+ },
+ "LinkTube": {
+  "name": "링크튜브",
+  "url": "https://linktube.me/product/{chdId}"
+ },
+ "MetaChehumdan": {
+  "name": "메타체험단",
+  "url": "https://meta-chehumdan.com/campaign.php?cp_id={chdId}"
+ },
+ "Moble": {
+  "name": "모블",
+  "url": "https://www.modublog.co.kr/bbs/board.php?bo_table=product&wr_id={chdId}"
+ },
+ "Modan": {
+  "name": "모두의체험단",
+  "url": "https://modan.kr/campaigns/{chdId}"
+ },
+ "ModooTogether": {
+  "name": "모두모여체험단",
+  "url": "https://modootogether.com/campaign.php?cp_id={chdId}"
+ },
+ "MomsDiary": {
+  "name": "맘스다이어리",
+  "url": "https://event.momsdiary.co.kr/com_event/baro_exp/index_2019.html"
+ },
+ "Mrble": {
+  "name": "미블",
+  "url": "https://mrblog.net/campaigns/{chdId}"
+ },
+ "Musinsa": {
+  "name": "무신사",
+  "url": "https://www.musinsa.com/preuser/events/{chdId}"
+ },
+ "NaverFreeTrial": {
+  "name": "네이버 무료체험단",
+  "url": "https://shopping.naver.com/outlink/news/{chdId}"
+ },
+ "Odiya": {
+  "name": "어디야",
+  "url": "http://odiya.kr/detail.php?number={chdId}"
+ },
+ "OhMyBlog": {
+  "name": "오마이블로그",
+  "url": "https://www.ohmyblog.co.kr/user/productDetail?app_seq={chdId}"
+ },
+ "OpenReview": {
+  "name": "오픈리뷰",
+  "url": "https://openreview.kr/main/m/page/exp_view.php?ex_idx={chdId}"
+ },
+ "PandaRank": {
+  "name": "판다랭크",
+  "url": "https://pandarank.net/campaign/{chdId}"
+ },
+ "Pavlovu": {
+  "name": "파블로체험단",
+  "url": "https://pavlovu.com/review_campaign.php?cp_id={chdId}"
+ },
+ "Pickly": {
+  "name": "피클리",
+  "url": "https://picklykorea.kr/business/{chdId}"
+ },
+ "Playview": {
+  "name": "플레이뷰",
+  "url": "https://playview.co.kr/campaign/view?cp_id={chdId}"
+ },
+ "Popomon": {
+  "name": "포포몬",
+  "url": "https://popomon.com/next/campaign/{chdId}"
+ },
+ "Powderroom": {
+  "name": "파우더룸",
+  "url": "https://www.powderroom.co.kr/event/{chdId}"
+ },
+ "Pugshop": {
+  "name": "퍼그샵",
+  "url": "https://app.pugshop.co.kr/campaign/{chdId}"
+ },
+ "REVU": {
+  "name": "레뷰",
+  "url": "https://www.revu.net/campaign/{chdId}"
+ },
+ "RealReview": {
+  "name": "리얼리뷰",
+  "url": "https://www.real-review.kr/project/{chdId}"
+ },
+ "ReviewExpedition": {
+  "name": "리뷰원정대",
+  "url": "https://xn--vk1bn0kvydxrlprb.com/campaign.php?cp_id={chdId}"
+ },
+ "ReviewJin": {
+  "name": "리뷰진",
+  "url": "https://reviewjin.com/camDetail/page=1&number={chdId}"
+ },
+ "ReviewMarketing": {
+  "name": "리뷰천국",
+  "url": "https://blog.naver.com/reviewmarketing/{chdId}"
+ },
+ "ReviewNote": {
+  "name": "리뷰노트",
+  "url": "https://www.reviewnote.co.kr/campaigns/{chdId}"
+ },
+ "ReviewPlace": {
+  "name": "리뷰플레이스",
+  "url": "https://www.reviewplace.co.kr/pr/?id={chdId}"
+ },
+ "ReviewShare": {
+  "name": "리뷰쉐어",
+  "url": "https://inlink.to/campaigns/{chdId}"
+ },
+ "ReviewTong": {
+  "name": "리뷰통",
+  "url": "https://www.reviewtong.co.kr/campaign/visit.php?ptype=view&idx={chdId}"
+ },
+ "ReviewWave": {
+  "name": "리뷰웨이브",
+  "url": "https://www.reviewwave.kr/campaign.php?cp_id={chdId}"
+ },
+ "Reviewerns": {
+  "name": "리뷰언즈",
+  "url": "https://www.reviewerns.com/portal/project/{chdId}"
+ },
+ "Reviewus": {
+  "name": "리뷰어스",
+  "url": "https://www.reviewus.co.kr/review_campaign.php?cp_id={chdId}"
+ },
+ "Ringble": {
+  "name": "링블",
+  "url": "https://www.ringble.co.kr/detail.php?number={chdId}"
+ },
+ "SeoulOuba": {
+  "name": "서울오빠",
+  "url": "https://seoulouba.co.kr/campaign/?c={chdId}"
+ },
+ "ShallWe": {
+  "name": "쉘위",
+  "url": "https://www.studioshallwe.com/campaign-detail/{chdId}"
+ },
+ "SioneView": {
+  "name": "시원뷰",
+  "url": "https://sioneview.com/?pn=product.view&pcode={chdId}"
+ },
+ "StoryNMedia": {
+  "name": "스토리앤미디어",
+  "url": "https://www.storyn.kr/review_campaign.php?cp_id={chdId}"
+ },
+ "StyleC": {
+  "name": "스타일씨",
+  "url": "https://www.stylec.co.kr/trials/{chdId}"
+ },
+ "TQueens": {
+  "name": "택배의여왕",
+  "url": "https://tqueens.net/taste/{chdId}"
+ },
+ "Tble": {
+  "name": "티블",
+  "url": "https://www.tble.kr/campaigns/{chdId}"
+ },
+ "ToJobCN": {
+  "name": "투잡커넥트",
+  "url": "https://www.tojobcn.com/bbs/board.php?bo_table=blog_go&wr_id={chdId}"
+ },
+ "Viewridge": {
+  "name": "뷰릿지",
+  "url": "http://www.viewridge.co.kr/home/detail.html?no={chdId}"
+ },
+ "Waywas": {
+  "name": "웨이워즈",
+  "url": "https://blog.naver.com/show2217/{chdId}"
+ },
+ "WeReview": {
+  "name": "위리뷰",
+  "url": "https://www.wereview.fun/campaign/{chdId}"
+ },
+ "Wenxi": {
+  "name": "원블",
+  "url": "http://wenxiblog.com/shop/item.php?it_id={chdId}"
+ },
+ "Weu": {
+  "name": "위유체험단",
+  "url": "https://weu.kr/detailPage/{chdId}"
+ },
+ "WhoGiUp": {
+  "name": "후기업",
+  "url": "https://www.whogiup.com/details?idx={chdId}"
+ },
+ "WitchAd": {
+  "name": "마녀체험단",
+  "url": "https://www.witchad.kr/shop/item.php?it_id={chdId}"
+ },
+ "WomanTable": {
+  "name": "우먼테이블",
+  "url": "https://www.womantable.com/project/view/{chdId}"
+ },
+ "YogitG": {
+  "name": "요깃지",
+  "url": "https://yogitg.co.kr/review_campaign.php?cp_id={chdId}"
+ }
+}

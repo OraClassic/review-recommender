@@ -1,0 +1,85 @@
+{
+  "_readme": [
+    "recommend.py 설정. 기본값(defaults) → 프리셋(presets) → CLI 인자 순서로 덮어씁니다.",
+    "presets 의 near 는 [위도, 경도] 이고 radius_km 와 함께 쓸 때만 거리 필터가 걸립니다.",
+    "weekdays/check_schedule 이 있으면 원문 상세 페이지에서 휴무일·체험시간을 확인합니다.",
+    "cheheum: true 는 체험모아 API 포함(레이트리밋 주의, 최소 간격 120초 준수)."
+  ],
+  "defaults": {
+    "sources": ["revieweverything", "reviewkok"],
+    "top": 20,
+    "format": "md",
+    "max_pages": 3,
+    "cache_ttl_hours": 12,
+    "check_limit": 12,
+    "schedule_cache_hours": 24,
+    "cheheum_pages": 2,
+    "cheheum_min_interval_sec": 120,
+    "exclude": []
+  },
+  "presets": {
+    "nowon": {
+      "label": "서울 노원구 · 방문형 · 네이버 블로그 (매일 기본값)",
+      "region": "서울 노원구",
+      "type": "VST",
+      "channel": "BP",
+      "deadline": 7,
+      "max_comp": 3.0,
+      "keywords": ["노원", "노원역", "상계", "중계", "하계", "공릉", "월계", "광운대"],
+      "exclude": ["배송형", "기자단", "구매평"],
+      "top": 20,
+      "max_pages": 2
+    },
+    "daecheon": {
+      "label": "충남 보령 · 대천해수욕장 도보권 · 방문형 · 블로그",
+      "region": "충남 보령시",
+      "type": "VST",
+      "channel": "BP",
+      "deadline": 14,
+      "keywords": ["대천", "대천해수욕장", "보령"],
+      "near": [36.3055967, 126.5160485],
+      "radius_km": 2.0,
+      "exclude": ["배송형", "기자단", "구매평"],
+      "top": 20,
+      "max_pages": 2
+    },
+    "daejeon": {
+      "label": "대전 중구 · 성심당 부근 · 방문형 · 블로그",
+      "region": "대전 중구",
+      "type": "VST",
+      "channel": "BP",
+      "deadline": 7,
+      "keywords": ["성심당", "대전", "중구", "은행동", "선화동", "대흥동"],
+      "near": [36.3276832, 127.4273424],
+      "radius_km": 3.0,
+      "exclude": ["배송형", "기자단", "구매평"],
+      "top": 20,
+      "max_pages": 2
+    },
+    "seoul_weekend": {
+      "label": "서울 주요권 · 토요일 체험 가능한 방문형 블로그",
+      "region": "서울",
+      "type": "VST",
+      "channel": "BP",
+      "deadline": 14,
+      "max_comp": 4.0,
+      "weekdays": ["토"],
+      "check_schedule": true,
+      "keywords": ["서울", "주말", "토요일"],
+      "exclude": ["배송형", "기자단", "구매평"],
+      "top": 20,
+      "max_pages": 3
+    },
+    "nowon_wide": {
+      "label": "서울 노원구 · 마감 임박 3일 · 경쟁률 낮은 순 (급할 때)",
+      "region": "서울 노원구",
+      "type": "VST",
+      "channel": "BP",
+      "deadline": 3,
+      "keywords": ["노원", "상계", "중계", "하계", "공릉", "월계"],
+      "sort": "deadline",
+      "top": 15,
+      "max_pages": 2
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# 이 프로그램은 Python 3.8+ 표준 라이브러리만 사용합니다.
+# (urllib.request, json, argparse, concurrent.futures, re, html, hashlib …)
+# 그래서 `pip install -r requirements.txt` 로 설치할 것이 없습니다.
+# 만약 나중에 requests/bs4 로 바꾸고 싶다면 아래를 참고하세요.
+# requests>=2.31
+# beautifulsoup4>=4.12
