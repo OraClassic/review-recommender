@@ -628,11 +628,37 @@ def build_parser():
     return p
 
 
+def disable_console_quick_edit():
+    """Windows 콘솔의 '빠른 편집(QuickEdit)'을 끈다.
+
+    켜져 있으면 서버 창을 마우스로 한 번 클릭하기만 해도 선택 모드가 되고, 그 창에
+    로그를 찍는 순간 서버 스레드가 통째로 멈춘다. 그러면 조회가 잠금을 쥔 채 끝나지 않아
+    이후 조회가 모두 '다른 조회가 진행 중'으로 거절된다. 표준 라이브러리 ctypes 만 쓴다.
+    """
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-10)  # STD_INPUT_HANDLE
+        mode = wintypes.DWORD()
+        if not kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            return  # 콘솔이 아님(파이프·서비스 등)
+        ENABLE_QUICK_EDIT_MODE = 0x0040
+        ENABLE_EXTENDED_FLAGS = 0x0080
+        kernel32.SetConsoleMode(handle, (mode.value & ~ENABLE_QUICK_EDIT_MODE) | ENABLE_EXTENDED_FLAGS)
+    except Exception:  # noqa: BLE001 — 실패해도 서버는 그대로 동작
+        pass
+
+
 def main(argv=None):
     try:  # 파이프·리다이렉트에서도 안내문이 바로 보이도록
         sys.stdout.reconfigure(line_buffering=True)
     except (AttributeError, ValueError):
         pass
+    disable_console_quick_edit()
     args = build_parser().parse_args(argv)
     if args.verbose:
         os.environ["RR_UI_VERBOSE"] = "1"
