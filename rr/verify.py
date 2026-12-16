@@ -156,7 +156,10 @@ def apply_popomon(c, cd, today):
     if vol is not None:
         c.applicants = vol
     if cd.get("C_address_full"):
-        c.address = cd["C_address_full"].strip()
+        # 상세주소가 비면 포포몬이 'undefined'/'null' 글자를 그대로 붙여 준다 → 걷어낸다
+        addr = re.sub(r"(?:\s+(?:undefined|null|None))+\s*$", "", cd["C_address_full"].strip())
+        if addr:
+            c.address = addr
     img = cd.get("OG_img") or ""
     if not img and cd.get("CI_img_path"):
         img = POPOMON_IMG + str(cd["CI_img_path"][0])

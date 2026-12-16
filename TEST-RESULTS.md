@@ -98,7 +98,7 @@
 ## 5. 다시 실행하는 법
 
 ```bash
-cd work/review-recommender
+cd review-recommender
 python3 recommend.py --preset nowon --top 10                 # 화면 출력
 python3 recommend.py --preset nowon --out output/            # output/2026-12-15.md
 python3 recommend.py --list-presets                          # 프리셋 목록
@@ -170,7 +170,7 @@ python3 recommend.py --list-presets                          # 프리셋 목록
 ## 5. 실행하는 법
 
 ```bash
-cd work/review-recommender
+cd review-recommender
 python3 web_ui.py              # 브라우저 자동 오픈(http://127.0.0.1:8765)
 ./start_ui.sh                  # macOS·Linux
 start_ui.bat                   # Windows 더블클릭
